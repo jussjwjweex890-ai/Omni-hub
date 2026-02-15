@@ -1,0 +1,106 @@
+-- [[ OMNI Hub | Mm2 - napimadam12342 - FINAL ]] --
+local lp = game.Players.LocalPlayer
+local rs = game:GetService("RunService")
+local camera = workspace.CurrentCamera
+
+local states = {esp = false, noclip = false, xray = false, speed31 = false}
+local watching = nil
+
+local translations = {
+    ["Türkçe"] = {t="TP LİSTESİ", h="HACKLER", pl="OYUNCULAR", k="KATİLE GİT", s="ŞERİFE GİT", sp="SPEED", xr="XRAY", ka="KILL ALL", es="ESP", nc="NOCLIP", iz="İZLE", l="YÜKLENİYOR...", on="AÇIK", off="KAPALI", gd="SİLAH DÜŞTÜ!"},
+    ["English"] = {t="TP LIST", h="HACKS", pl="PLAYERS", k="GO TO KILLER", s="GO TO SHERIFF", sp="SPEED", xr="XRAY", ka="KILL ALL", es="ESP", nc="NOCLIP", iz="WATCH", l="LOADING...", on="ON", off="OFF", gd="GUN DROPPED!"},
+    ["العربية"] = {t="انتقال", h="هاك", pl="لاعبين", k="ذهاب للقاتل", s="ذهاب للشرطي", sp="سرعة", xr="اشعة", ka="قتل الكل", es="كاشf", nc="جدرan", iz="مشاهدة", l="تحميل...", on="مفعل", off="معطل", gd="سقط السلاح"},
+    ["Deutsch"] = {t="TP LISTE", h="HACKS", pl="SPIELER", k="ZUM KILLER", s="ZUM SHERIFF", sp="SPEED", xr="XRAY", ka="KILL ALL", es="ESP", nc="NOCLIP", iz="ZUSCHAUEN", l="LADEN...", on="AN", off="AUS", gd="WAFFE LIEGT!"},
+    ["Español"] = {t="LISTA TP", h="HACKS", pl="LISTA", k="IR AL ASESINO", s="IR AL SHERIFF", sp="SPEED", xr="XRAY", ka="KILL ALL", es="ESP", nc="NOCLIP", iz="MIRAR", l="CARGANDO...", on="ON", off="OFF", gd="ARMA CAÍDA!"},
+    ["Italiano"] = {t="LISTA TP", h="HACKS", pl="LISTA", k="VAI AL KILLER", s="VAI AL SHERIFF", sp="SPEED", xr="XRAY", ka="KILL ALL", es="ESP", nc="NOCLIP", iz="GUARDA", l="CARICAMENTO...", on="ON", off="OFF", gd="ARMA CADUTA!"},
+    ["日本語"] = {t="ワープ", h="ハック", pl="リスト", k="キラーへ", s="保安官へ", sp="スピード", xr="X線", ka="KILL ALL", es="透視", nc="壁抜け", iz="観戦", l="読み込み中...", on="オン", off="OFF", gd="銃が落ちた"},
+    ["Ελληνικά"] = {t="TP ΛΙΣΤΑ", h="HACKS", pl="ΛΙΣΤΑ", k="ΣΤΟΝ KILLER", s="ΣΤΟΝ ΣΕΡΙΦΗ", sp="SPEED", xr="XRAY", ka="KILL ALL", es="ESP", nc="NOCLIP", iz="ΔΕΣ", l="ΦΟΡΤΩΣΗ...", on="ΝΑΙ", off="ΟΧΙ", gd="ΟΠΛΟ ΚΑΤΩ!"}
+}
+
+local sel = translations["Türkçe"]
+local sg = Instance.new("ScreenGui", game:GetService("CoreGui"))
+
+local dBox = Instance.new("Frame", sg); dBox.Size = UDim2.new(0, 250, 0, 350); dBox.Position = UDim2.new(0.5, -125, 0.5, -175); dBox.BackgroundColor3 = Color3.fromRGB(15, 15, 15); Instance.new("UICorner", dBox)
+local dScroll = Instance.new("ScrollingFrame", dBox); dScroll.Size = UDim2.new(0.9, 0, 0.9, 0); dScroll.Position = UDim2.new(0.05, 0, 0.05, 0); dScroll.BackgroundTransparency = 1; dScroll.ScrollBarThickness = 2; Instance.new("UIListLayout", dScroll).Padding = UDim.new(0, 5)
+
+for name, trans in pairs(translations) do
+    local b = Instance.new("TextButton", dScroll); b.Size = UDim2.new(1, 0, 0, 35); b.Text = name; b.BackgroundColor3 = Color3.fromRGB(35, 35, 35); b.TextColor3 = Color3.new(1, 1, 1); b.Font = "GothamBold"; Instance.new("UICorner", b)
+    b.MouseButton1Click:Connect(function() 
+        sel = trans; dBox:Destroy()
+        local lBox = Instance.new("Frame", sg); lBox.Size = UDim2.new(0, 200, 0, 60); lBox.Position = UDim2.new(0.5, -100, 0.5, -30); lBox.BackgroundColor3 = Color3.fromRGB(10,10,10); Instance.new("UICorner", lBox)
+        local lT = Instance.new("TextLabel", lBox); lT.Size = UDim2.new(1,0,1,0); lT.Text = sel.l; lT.TextColor3 = Color3.new(0,1,0); lT.Font = "GothamBold"; lT.BackgroundTransparency = 1
+        task.wait(4); lBox:Destroy(); start() 
+    end)
+end
+
+function start()
+    local main = Instance.new("Frame", sg); main.Size = UDim2.new(0, 440, 0, 320); main.Position = UDim2.new(0.5, -220, 0.5, -160); main.BackgroundColor3 = Color3.fromRGB(15, 15, 15); main.Active = true; main.Draggable = true; main.Visible = false; Instance.new("UICorner", main)
+    local side = Instance.new("Frame", main); side.Size = UDim2.new(0, 110, 1, -60); side.Position = UDim2.new(0, 10, 0, 10); side.BackgroundTransparency = 1; Instance.new("UIListLayout", side).Padding = UDim.new(0, 5)
+    local container = Instance.new("Frame", main); container.Size = UDim2.new(1, -140, 1, -70); container.Position = UDim2.new(0, 130, 0, 10); container.BackgroundColor3 = Color3.fromRGB(22, 22, 22); Instance.new("UICorner", container)
+    local content = Instance.new("ScrollingFrame", container); content.Size = UDim2.new(1, -10, 1, -10); content.Position = UDim2.new(0, 5, 0, 5); content.BackgroundTransparency = 1; content.ScrollBarThickness = 2; Instance.new("UIListLayout", content).Padding = UDim.new(0, 5)
+    local credit = Instance.new("TextLabel", main); credit.Size = UDim2.new(1, 0, 0, 20); credit.Position = UDim2.new(0, 0, 1, -25); credit.Text = "Created by napimadam12342"; credit.TextColor3 = Color3.fromRGB(0, 255, 0); credit.TextSize = 10; credit.BackgroundTransparency = 1; credit.Font = "GothamBold"
+
+    local function sideBtn(t)
+        local b = Instance.new("TextButton", side); b.Size = UDim2.new(1, 0, 0, 35); b.Text = t; b.BackgroundColor3 = Color3.fromRGB(0, 150, 0); b.TextColor3 = Color3.new(1, 1, 1); b.Font = "GothamBold"; b.TextSize = 10; Instance.new("UICorner", b)
+        return b
+    end
+
+    local function createPlayerCard(v, callback)
+        local f = Instance.new("Frame", content); f.Size = UDim2.new(0.95, 0, 0, 40); f.BackgroundColor3 = Color3.fromRGB(35,35,35); Instance.new("UICorner", f)
+        local img = Instance.new("ImageLabel", f); img.Size = UDim2.new(0, 30, 0, 30); img.Position = UDim2.new(0, 5, 0, 5); img.Image = "rbxthumb://type=AvatarHeadShot&id="..v.UserId.."&w=150&h=150"; img.BackgroundTransparency = 1; Instance.new("UICorner", img, {CornerRadius = UDim.new(1,0)})
+        local l = Instance.new("TextLabel", f); l.Size = UDim2.new(0.45, 0, 1, 0); l.Position = UDim2.new(0, 40, 0, 0); l.Text = v.DisplayName; l.TextColor3 = Color3.new(1,1,1); l.BackgroundTransparency = 1; l.TextXAlignment = "Left"; l.Font = "Gotham"; l.TextSize = 10
+        local b = Instance.new("TextButton", f); b.Size = UDim2.new(0.35, 0, 0.7, 0); b.Position = UDim2.new(0.62, 0, 0.15, 0); b.Text = "SELECT"; b.BackgroundColor3 = Color3.fromRGB(0, 180, 0); b.TextColor3 = Color3.new(1,1,1); Instance.new("UICorner", b)
+        b.MouseButton1Click:Connect(function() callback(v) end)
+    end
+
+    sideBtn(sel.t).MouseButton1Click:Connect(function()
+        content:ClearAllChildren(); Instance.new("UIListLayout", content).Padding = UDim.new(0,5)
+        local function qTp(n, itm)
+            local b = Instance.new("TextButton", content); b.Size = UDim2.new(0.95,0,0,35); b.Text = n; b.BackgroundColor3 = Color3.fromRGB(120,0,0); b.TextColor3 = Color3.new(1,1,1); Instance.new("UICorner", b)
+            b.MouseButton1Click:Connect(function() for _,v in pairs(game.Players:GetPlayers()) do if v.Backpack:FindFirstChild(itm) or (v.Character and v.Character:FindFirstChild(itm)) then lp.Character.HumanoidRootPart.CFrame = v.Character.HumanoidRootPart.CFrame end end end)
+        end
+        qTp(sel.k, "Knife"); qTp(sel.s, "Gun")
+        for _,v in pairs(game.Players:GetPlayers()) do if v ~= lp then createPlayerCard(v, function(t) if t.Character then lp.Character.HumanoidRootPart.CFrame = t.Character.HumanoidRootPart.CFrame end end) end end
+    end)
+
+    sideBtn(sel.iz).MouseButton1Click:Connect(function()
+        content:ClearAllChildren(); Instance.new("UIListLayout", content).Padding = UDim.new(0,5)
+        local stp = Instance.new("TextButton", content); stp.Size = UDim2.new(0.95,0,0,30); stp.Text = "STOP"; stp.BackgroundColor3 = Color3.fromRGB(150,0,0); stp.TextColor3 = Color3.new(1,1,1); Instance.new("UICorner", stp)
+        stp.MouseButton1Click:Connect(function() watching = nil; camera.CameraSubject = lp.Character.Humanoid end)
+        for _,v in pairs(game.Players:GetPlayers()) do createPlayerCard(v, function(t) if t.Character then watching = t; camera.CameraSubject = t.Character.Humanoid end end) end
+    end)
+
+    sideBtn(sel.h).MouseButton1Click:Connect(function()
+        content:ClearAllChildren(); Instance.new("UIListLayout", content).Padding = UDim.new(0,5)
+        local function addT(txt, k)
+            local b = Instance.new("TextButton", content); b.Size = UDim2.new(0.95, 0, 0, 35); b.Text = txt..": ".. (states[k] and sel.on or sel.off); b.BackgroundColor3 = states[k] and Color3.fromRGB(0,120,0) or Color3.fromRGB(60,60,60); b.TextColor3 = Color3.new(1,1,1); Instance.new("UICorner", b)
+            b.MouseButton1Click:Connect(function() states[k] = not states[k]; b.Text = txt..": ".. (states[k] and sel.on or sel.off); b.BackgroundColor3 = states[k] and Color3.fromRGB(0,120,0) or Color3.fromRGB(60,60,60) end)
+        end
+        addT(sel.sp, "speed31"); addT(sel.xr, "xray"); addT(sel.es, "esp"); addT(sel.nc, "noclip")
+        local ka = Instance.new("TextButton", content); ka.Size = UDim2.new(0.95, 0, 0, 40); ka.Text = "⚡ "..sel.ka; ka.BackgroundColor3 = Color3.fromRGB(200, 0, 0); ka.TextColor3 = Color3.new(1,1,1); Instance.new("UICorner", ka)
+        ka.MouseButton1Click:Connect(function() for i=1,30 do for _,v in pairs(game.Players:GetPlayers()) do if v ~= lp and v.Character then v.Character.HumanoidRootPart.CFrame = lp.Character.HumanoidRootPart.CFrame * CFrame.new(0,0,-2) end end task.wait(0.01) end end)
+    end)
+
+    rs.RenderStepped:Connect(function()
+        if lp.Character and lp.Character:FindFirstChild("Humanoid") then lp.Character.Humanoid.WalkSpeed = states.speed31 and 31 or 16 end
+        if watching and watching.Character and watching.Character:FindFirstChild("Humanoid") then camera.CameraSubject = watching.Character.Humanoid end
+        if states.esp then
+            for _,v in pairs(game.Players:GetPlayers()) do if v ~= lp and v.Character then
+                local h = v.Character:FindFirstChild("Highlight") or Instance.new("Highlight", v.Character)
+                h.FillColor = (v.Backpack:FindFirstChild("Knife") or v.Character:FindFirstChild("Knife")) and Color3.new(1,0,0) or (v.Backpack:FindFirstChild("Gun") or v.Character:FindFirstChild("Gun")) and Color3.new(0,0,1) or Color3.new(0,1,0)
+                h.Enabled = true
+            end end
+        end
+        if states.xray then for _,v in pairs(workspace:GetDescendants()) do if v:IsA("BasePart") and not v:IsDescendantOf(lp.Character) then v.LocalTransparencyModifier = 0.6 end end
+        else for _,v in pairs(workspace:GetDescendants()) do if v:IsA("BasePart") then v.LocalTransparencyModifier = 0 end end end
+    end)
+    rs.Stepped:Connect(function() if states.noclip and lp.Character then for _,v in pairs(lp.Character:GetDescendants()) do if v:IsA("BasePart") then v.CanCollide = false end end end end)
+
+    local btnFrame = Instance.new("Frame", sg); btnFrame.Size = UDim2.new(0, 120, 0, 35); btnFrame.Position = UDim2.new(0, 10, 0.4, 0); btnFrame.BackgroundColor3 = Color3.fromRGB(0,0,0); btnFrame.BackgroundTransparency = 0.4; btnFrame.Active = true; btnFrame.Draggable = true; Instance.new("UICorner", btnFrame)
+    local mTxt = Instance.new("TextLabel", btnFrame); mTxt.Size = UDim2.new(0.6, 0, 1, 0); mTxt.Text = "OMNI"; mTxt.TextColor3 = Color3.new(1,1,1); mTxt.Font = "GothamBold"; mTxt.TextSize = 14; mTxt.BackgroundTransparency = 1; mTxt.TextXAlignment = "Right"
+    local hBox = Instance.new("Frame", btnFrame); hBox.Size = UDim2.new(0, 38, 0, 22); hBox.Position = UDim2.new(0.65, 0, 0.18, 0); hBox.BackgroundColor3 = Color3.fromRGB(0, 200, 0); Instance.new("UICorner", hBox, {CornerRadius = UDim.new(0,4)})
+    local hTxt = Instance.new("TextLabel", hBox); hTxt.Size = UDim2.new(1, 0, 1, 0); hTxt.Text = "Hub"; hTxt.TextColor3 = Color3.new(0,0,0); hTxt.Font = "GothamBold"; hTxt.TextSize = 13; hTxt.BackgroundTransparency = 1
+    local trigger = Instance.new("TextButton", btnFrame); trigger.Size = UDim2.new(1, 0, 1, 0); trigger.BackgroundTransparency = 1; trigger.Text = ""
+    trigger.MouseButton1Click:Connect(function() main.Visible = not main.Visible end)
+end
+
